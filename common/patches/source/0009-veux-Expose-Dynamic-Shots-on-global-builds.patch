@@ -1,0 +1,33 @@
+From c53a144bb36580509edd7880657462809f948bb9 Mon Sep 17 00:00:00 2001
+From: Lunaris Camera <camera@local.invalid>
+Date: Fri, 11 Dec 2026 16:53:40 +0000
+Subject: [PATCH 09/13] veux: Expose Dynamic Shots on global builds
+
+---
+ smali/OooO0O0/OooO0Oo/OooO00o/OooO00o.smali | 3 ---
+ 1 file changed, 3 deletions(-)
+
+diff --git a/smali/OooO0O0/OooO0Oo/OooO00o/OooO00o.smali b/smali/OooO0O0/OooO0Oo/OooO00o/OooO00o.smali
+index 36033df7809699c26e051bd4d8032f4259ae355e..957cc0bf3fff57ca29ac518d44fdcfab96ec1070 100644
+--- a/smali/OooO0O0/OooO0Oo/OooO00o/OooO00o.smali
++++ b/smali/OooO0O0/OooO0Oo/OooO00o/OooO00o.smali
+@@ -6888,8 +6888,6 @@
+ 
+     move-result v0
+ 
+-    if-nez v0, :cond_1
+-
+     invoke-static {}, LOooO0O0/OooO0Oo/OooO00o/OooO00o;->o0OOOo0O()LOooO0O0/OooO0Oo/OooO00o/OooO00o;
+ 
+     move-result-object v0
+@@ -6912,7 +6910,6 @@
+ 
+     return p0
+ 
+-    :cond_1
+     :goto_0
+     const/4 p0, 0x0
+ 
+-- 
+2.47.3
+

@@ -1,0 +1,31 @@
+From 66bb544f96240aa59bb216e4216b61cfbe66cdfb Mon Sep 17 00:00:00 2001
+From: hsslfe <shivamwwe48@gmail.com>
+Date: Fri, 11 Dec 2026 18:12:43 +0000
+Subject: [PATCH] veux: Fix Leica filter EGL surface methods
+
+---
+ .../camera2/compat/theme/custom/cv/FragmentFilterCV.smali     | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/smali_classes4/com/android/camera2/compat/theme/custom/cv/FragmentFilterCV.smali b/smali_classes4/com/android/camera2/compat/theme/custom/cv/FragmentFilterCV.smali
+index a5d5df4..000258d 100644
+--- a/smali_classes4/com/android/camera2/compat/theme/custom/cv/FragmentFilterCV.smali
++++ b/smali_classes4/com/android/camera2/compat/theme/custom/cv/FragmentFilterCV.smali
+@@ -278,12 +278,12 @@
+     move-result-object v4
+ 
+     .line 21
+-    invoke-virtual {v3}, Lcom/xiaomi/renderengine/gl/EglSurfaceBase;->getWidth()I
++    invoke-virtual {v3}, Lcom/android/camera/ui/gl/EglSurfaceBase;->getWidth()I
+ 
+     move-result v5
+ 
+     .line 22
+-    invoke-virtual {v3}, Lcom/xiaomi/renderengine/gl/EglSurfaceBase;->getHeight()I
++    invoke-virtual {v3}, Lcom/android/camera/ui/gl/EglSurfaceBase;->getHeight()I
+ 
+     move-result v6
+ 
+-- 
+2.43.0
+

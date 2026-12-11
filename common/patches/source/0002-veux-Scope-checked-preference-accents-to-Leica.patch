@@ -1,0 +1,73 @@
+From dc98f08ccf1bca4ba9a8844e4a9c4e829859b506 Mon Sep 17 00:00:00 2001
+From: Lunaris Camera <camera@local.invalid>
+Date: Fri, 11 Dec 2026 16:53:39 +0000
+Subject: [PATCH 02/13] veux: Scope checked preference accents to Leica
+
+---
+ .../CheckBoxAnimatedStateListDrawable.smali   |  4 ++++
+ .../widget/SlidingButtonHelper.smali          |  4 ++++
+ .../camera2/compat/theme/InterfaceStyle.smali | 21 +++++++++++++++++++
+ 3 files changed, 29 insertions(+)
+
+diff --git a/smali_classes3/miuix/internal/view/CheckBoxAnimatedStateListDrawable.smali b/smali_classes3/miuix/internal/view/CheckBoxAnimatedStateListDrawable.smali
+index c0dc41f0f7a213e08e0ee7ae160c7742392a2499..f3aefac90645acb69d5aec9910e3dbbef213631a 100644
+--- a/smali_classes3/miuix/internal/view/CheckBoxAnimatedStateListDrawable.smali
++++ b/smali_classes3/miuix/internal/view/CheckBoxAnimatedStateListDrawable.smali
+@@ -245,6 +245,10 @@
+ 
+     move-result v1
+ 
++    invoke-static {v1}, Lcom/android/camera2/compat/theme/InterfaceStyle;->accent(I)I
++
++    move-result v1
++
+     iput v1, v0, Lmiuix/internal/view/CheckWidgetAnimatedStateListDrawable$CheckWidgetConstantState;->backGroundColor:I
+ 
+     .line 6
+diff --git a/smali_classes3/miuix/slidingwidget/widget/SlidingButtonHelper.smali b/smali_classes3/miuix/slidingwidget/widget/SlidingButtonHelper.smali
+index ac1138c0beb082b649fee296470f80d29be8da1f..c3f498bef324d1a7a5ce52ca9d4794ad63b68020 100644
+--- a/smali_classes3/miuix/slidingwidget/widget/SlidingButtonHelper.smali
++++ b/smali_classes3/miuix/slidingwidget/widget/SlidingButtonHelper.smali
+@@ -2354,6 +2354,10 @@
+ 
+     move-result p1
+ 
++    invoke-static {p1}, Lcom/android/camera2/compat/theme/InterfaceStyle;->accent(I)I
++
++    move-result p1
++
+     iput p1, p0, Lmiuix/slidingwidget/widget/SlidingButtonHelper;->mSlidingBarColor:I
+ 
+     .line 12
+diff --git a/smali_classes4/com/android/camera2/compat/theme/InterfaceStyle.smali b/smali_classes4/com/android/camera2/compat/theme/InterfaceStyle.smali
+index 9654f32d89b4d9bc47137e6f6f80031d6dfcb068..2e541d7633c447cf94d912f4eef9738ec4ca2f1b 100644
+--- a/smali_classes4/com/android/camera2/compat/theme/InterfaceStyle.smali
++++ b/smali_classes4/com/android/camera2/compat/theme/InterfaceStyle.smali
+@@ -233,3 +233,24 @@
+ 
+     return v0
+ .end method
++
++.method public static accent(I)I
++    .locals 2
++
++    invoke-static {}, Lcom/android/camera2/compat/theme/MiThemeCompat;->isLeicaUi()Z
++
++    move-result v0
++
++    if-eqz v0, :cond_0
++
++    const/high16 v0, -0x1000000
++
++    and-int/2addr p0, v0
++
++    const v1, 0xe20612
++
++    or-int/2addr p0, v1
++
++    :cond_0
++    return p0
++.end method
+-- 
+2.47.3
+

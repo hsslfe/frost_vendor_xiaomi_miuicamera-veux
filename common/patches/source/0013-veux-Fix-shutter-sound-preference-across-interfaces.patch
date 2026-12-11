@@ -1,0 +1,164 @@
+From 3c83bce297b879602517bb28ccdb89777b1f2d84 Mon Sep 17 00:00:00 2001
+From: Lunaris Camera <camera@local.invalid>
+Date: Fri, 11 Dec 2026 16:53:41 +0000
+Subject: [PATCH 13/13] veux: Fix shutter sound preference across interfaces
+
+---
+ .../camera/customization/ShutterSound.smali   | 57 +++++++++++++++----
+ .../custom/cv/MiThemeShutterSoundCV.smali     |  8 ++-
+ 2 files changed, 51 insertions(+), 14 deletions(-)
+
+diff --git a/smali/com/android/camera/customization/ShutterSound.smali b/smali/com/android/camera/customization/ShutterSound.smali
+index d926e44c5fdf9014386c0e4a4495179228289906..02e9657b79538f6a754f19f0e2b5b609f019ae07 100644
+--- a/smali/com/android/camera/customization/ShutterSound.smali
++++ b/smali/com/android/camera/customization/ShutterSound.smali
+@@ -24,6 +24,8 @@
+ 
+ .field public mCover:I
+ 
++.field private mSoundProvider:Lcom/android/camera2/compat/theme/common/MiThemeShutterSoundIf;
++
+ .field public mTitle:I
+ 
+ .field public sAvailableSounds:Ljava/util/List;
+@@ -120,6 +122,8 @@
+ 
+     move-result-object v0
+ 
++    iput-object v0, p0, Lcom/android/camera/customization/ShutterSound;->mSoundProvider:Lcom/android/camera2/compat/theme/common/MiThemeShutterSoundIf;
++
+     invoke-interface {v0}, Lcom/android/camera2/compat/theme/common/MiThemeShutterSoundIf;->loadAvailableSounds()Ljava/util/List;
+ 
+     move-result-object v0
+@@ -177,31 +181,35 @@
+ .end method
+ 
+ .method public static declared-synchronized getInstance()Lcom/android/camera/customization/ShutterSound;
+-    .locals 2
++    .locals 4
+ 
+     const-class v0, Lcom/android/camera/customization/ShutterSound;
+ 
+     monitor-enter v0
+ 
+-    .line 1
+     :try_start_0
+     sget-object v1, Lcom/android/camera/customization/ShutterSound;->instance:Lcom/android/camera/customization/ShutterSound;
+ 
+-    if-nez v1, :cond_0
++    if-eqz v1, :cond_0
+ 
+-    .line 2
++    invoke-static {}, Lcom/android/camera2/compat/theme/MiThemeCompat;->getMiThemeShutterSoundIf()Lcom/android/camera2/compat/theme/common/MiThemeShutterSoundIf;
++
++    move-result-object v2
++
++    iget-object v3, v1, Lcom/android/camera/customization/ShutterSound;->mSoundProvider:Lcom/android/camera2/compat/theme/common/MiThemeShutterSoundIf;
++
++    if-eq v2, v3, :cond_1
++
++    :cond_0
+     new-instance v1, Lcom/android/camera/customization/ShutterSound;
+ 
+     invoke-direct {v1}, Lcom/android/camera/customization/ShutterSound;-><init>()V
+ 
+     sput-object v1, Lcom/android/camera/customization/ShutterSound;->instance:Lcom/android/camera/customization/ShutterSound;
+-
+-    .line 3
+-    :cond_0
+-    sget-object v1, Lcom/android/camera/customization/ShutterSound;->instance:Lcom/android/camera/customization/ShutterSound;
+     :try_end_0
+     .catchall {:try_start_0 .. :try_end_0} :catchall_0
+ 
++    :cond_1
+     monitor-exit v0
+ 
+     return-object v1
+@@ -630,14 +638,24 @@
+ .end method
+ 
+ .method public readSoundName(Landroid/content/Context;)Ljava/lang/String;
+-    .locals 1
++    .locals 2
++
++    const v1, 0x7f120334
++
++    iget-object v0, p0, Lcom/android/camera/customization/ShutterSound;->sAvailableSounds:Ljava/util/List;
++
++    if-eqz v0, :cond_0
++
++    invoke-interface {v0}, Ljava/util/List;->isEmpty()Z
++
++    move-result v0
++
++    if-nez v0, :cond_0
+ 
+-    .line 1
+     invoke-virtual {p0}, Lcom/android/camera/customization/ShutterSound;->read()I
+ 
+     move-result v0
+ 
+-    .line 2
+     iget-object p0, p0, Lcom/android/camera/customization/ShutterSound;->sAvailableSounds:Ljava/util/List;
+ 
+     invoke-interface {p0, v0}, Ljava/util/List;->get(I)Ljava/lang/Object;
+@@ -646,10 +664,27 @@
+ 
+     check-cast p0, Lcom/android/camera/customization/ShutterSound;
+ 
++    if-eqz p0, :cond_0
++
+     iget p0, p0, Lcom/android/camera/customization/ShutterSound;->mTitle:I
+ 
++    if-lez p0, :cond_0
++
++    :try_start_0
+     invoke-virtual {p1, p0}, Landroid/content/Context;->getString(I)Ljava/lang/String;
+ 
++    move-result-object p0
++    :try_end_0
++    .catch Landroid/content/res/Resources$NotFoundException; {:try_start_0 .. :try_end_0} :catch_0
++
++    return-object p0
++
++    :catch_0
++    move-exception p0
++
++    :cond_0
++    invoke-virtual {p1, v1}, Landroid/content/Context;->getString(I)Ljava/lang/String;
++
+     move-result-object p0
+ 
+     return-object p0
+diff --git a/smali_classes4/com/android/camera2/compat/theme/custom/cv/MiThemeShutterSoundCV.smali b/smali_classes4/com/android/camera2/compat/theme/custom/cv/MiThemeShutterSoundCV.smali
+index 7dab7f189caad2186f95057139ca57485dfdd16a..7a831550e1d24c43b9d732a3ac4d6234cbaecf46 100644
+--- a/smali_classes4/com/android/camera2/compat/theme/custom/cv/MiThemeShutterSoundCV.smali
++++ b/smali_classes4/com/android/camera2/compat/theme/custom/cv/MiThemeShutterSoundCV.smali
+@@ -50,7 +50,7 @@
+ 
+ # virtual methods
+ .method public loadAvailableSounds()Ljava/util/List;
+-    .locals 3
++    .locals 4
+     .annotation system Ldalvik/annotation/Signature;
+         value = {
+             "()",
+@@ -68,11 +68,13 @@
+     .line 2
+     new-instance v0, Lcom/android/camera/customization/ShutterSound;
+ 
+-    const/4 v1, -0x1
++    const v1, 0x7f120334
+ 
+     const-string v2, ""
+ 
+-    invoke-direct {v0, v1, v2, v1}, Lcom/android/camera/customization/ShutterSound;-><init>(ILjava/lang/String;I)V
++    const v3, 0x7f080997
++
++    invoke-direct {v0, v1, v2, v3}, Lcom/android/camera/customization/ShutterSound;-><init>(ILjava/lang/String;I)V
+ 
+     invoke-interface {p0, v0}, Ljava/util/List;->add(Ljava/lang/Object;)Z
+ 
+-- 
+2.47.3
+

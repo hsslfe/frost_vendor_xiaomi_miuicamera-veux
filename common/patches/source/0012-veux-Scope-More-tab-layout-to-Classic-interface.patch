@@ -1,0 +1,51 @@
+From 05f17df35d9393db49ae4487d846a6964ccfb84b Mon Sep 17 00:00:00 2001
+From: Lunaris Camera <camera@local.invalid>
+Date: Fri, 11 Dec 2026 16:53:41 +0000
+Subject: [PATCH 12/13] veux: Scope More tab layout to Classic interface
+
+---
+ .../data/data/global/DataItemGlobal.smali     | 20 +++++++++++++++++++
+ 1 file changed, 20 insertions(+)
+
+diff --git a/smali/com/android/camera/data/data/global/DataItemGlobal.smali b/smali/com/android/camera/data/data/global/DataItemGlobal.smali
+index 67106166bef096662fa16203f73db5109cda7114..58f42ab985065812f30bca172d99a4897e631b8e 100644
+--- a/smali/com/android/camera/data/data/global/DataItemGlobal.smali
++++ b/smali/com/android/camera/data/data/global/DataItemGlobal.smali
+@@ -1490,6 +1490,17 @@
+ .method public getMoreModeTabStyle()I
+     .locals 2
+ 
++    invoke-static {}, Lcom/android/camera2/compat/theme/MiThemeCompat;->isLeicaUi()Z
++
++    move-result v0
++
++    if-eqz v0, :cond_0
++
++    const/4 v0, 0x0
++
++    return v0
++
++    :cond_0
+     const-string/jumbo v0, "pref_more_mode_tab_style"
+ 
+     const/4 v1, 0x0
+@@ -4026,7 +4037,16 @@
+ .method public setMoreModeTabStyle(I)V
+     .locals 1
+ 
++    invoke-static {}, Lcom/android/camera2/compat/theme/MiThemeCompat;->isLeicaUi()Z
++
++    move-result v0
++
++    if-eqz v0, :cond_0
++
++    return-void
++
+     .line 1
++    :cond_0
+     invoke-virtual {p0}, Lcom/android/camera/data/data/DataItemBase;->editor()Lcom/android/camera/data/provider/DataProvider$ProviderEditor;
+ 
+     move-result-object p0
+-- 
+2.47.3
+

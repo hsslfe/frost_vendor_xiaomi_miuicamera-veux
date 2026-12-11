@@ -4,9 +4,33 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 
+// Build the CV interface from the original camera prebuilt.
+// Soong signs the reconstructed APK with the ROM platform certificate.
+python_binary_host {
+    name: "miuicamera_patcher",
+    main: "patcher.py",
+    srcs: ["patcher.py"],
+}
+
+genrule {
+    name: "MiuiCameraPatched",
+    tools: [
+        "miuicamera_patcher",
+        "zstd",
+    ],
+    srcs: [
+        "prebuilt/MiuiCamera.apk",
+        "patches/MiuiCamera.cv.zst",
+    ],
+    out: ["MiuiCamera.apk"],
+    cmd: "$(location miuicamera_patcher) " +
+        "$(location prebuilt/MiuiCamera.apk) " +
+        "$(location patches/MiuiCamera.cv.zst) $(location zstd) $(out)",
+}
+
 android_app_import {
     name: "MiuiCamera",
-    apk: "prebuilt/MiuiCamera.apk",
+    apk: ":MiuiCameraPatched",
     overrides: [
         "Camera2",
         "GoogleCamera",

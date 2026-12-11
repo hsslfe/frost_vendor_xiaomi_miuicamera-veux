@@ -1,0 +1,268 @@
+From b1ddb0c1cc2036f691541c401452619ef6286439 Mon Sep 17 00:00:00 2001
+From: Lunaris Camera <camera@local.invalid>
+Date: Fri, 11 Dec 2026 16:53:39 +0000
+Subject: [PATCH 05/13] veux: Support AOSP gallery review and separate task
+
+---
+ .../com/android/camera/ActivityBase.smali     | 149 ++++++++++++++++--
+ 1 file changed, 138 insertions(+), 11 deletions(-)
+
+diff --git a/smali_classes4/com/android/camera/ActivityBase.smali b/smali_classes4/com/android/camera/ActivityBase.smali
+index 06606014105752557e539864cfd6876dd0b3e4c7..22c2e6511b241738427ade444908f02df140794a 100644
+--- a/smali_classes4/com/android/camera/ActivityBase.smali
++++ b/smali_classes4/com/android/camera/ActivityBase.smali
+@@ -692,6 +692,42 @@
+     return-void
+ .end method
+ 
++.method private isGalleryReviewLocked()Z
++    .locals 2
++
++    iget-object v0, p0, Lcom/android/camera/ActivityBase;->mKeyguardManager:Landroid/app/KeyguardManager;
++
++    if-nez v0, :cond_0
++
++    const-string v0, "keyguard"
++
++    invoke-virtual {p0, v0}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
++
++    move-result-object v0
++
++    check-cast v0, Landroid/app/KeyguardManager;
++
++    :cond_0
++    if-eqz v0, :cond_1
++
++    invoke-virtual {v0}, Landroid/app/KeyguardManager;->isDeviceLocked()Z
++
++    move-result v1
++
++    if-nez v1, :cond_1
++
++    invoke-virtual {v0}, Landroid/app/KeyguardManager;->isKeyguardLocked()Z
++
++    move-result v1
++
++    return v1
++
++    :cond_1
++    const/4 v1, 0x1
++
++    return v1
++.end method
++
+ .method private moduleDisableBlur()Z
+     .locals 3
+ 
+@@ -769,6 +805,62 @@
+     return-void
+ .end method
+ 
++.method private resolveGalleryReview(Landroid/content/Intent;)Landroid/content/Intent;
++    .locals 4
++
++    invoke-direct {p0}, Lcom/android/camera/ActivityBase;->isGalleryReviewLocked()Z
++
++    move-result v0
++
++    if-nez v0, :cond_1
++
++    invoke-virtual {p0}, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
++
++    move-result-object v0
++
++    const/high16 v1, 0x10000
++
++    invoke-virtual {p1, v0}, Landroid/content/Intent;->resolveActivity(Landroid/content/pm/PackageManager;)Landroid/content/ComponentName;
++
++    move-result-object v2
++
++    if-nez v2, :cond_1
++
++    new-instance v2, Landroid/content/Intent;
++
++    invoke-direct {v2, p1}, Landroid/content/Intent;-><init>(Landroid/content/Intent;)V
++
++    const/4 v3, 0x0
++
++    invoke-virtual {v2, v3}, Landroid/content/Intent;->setPackage(Ljava/lang/String;)Landroid/content/Intent;
++
++    const-string v3, "android.provider.action.REVIEW"
++
++    invoke-virtual {v2, v3}, Landroid/content/Intent;->setAction(Ljava/lang/String;)Landroid/content/Intent;
++
++    invoke-virtual {v2, v0}, Landroid/content/Intent;->resolveActivity(Landroid/content/pm/PackageManager;)Landroid/content/ComponentName;
++
++    move-result-object v3
++
++    if-nez v3, :cond_0
++
++    const-string v3, "android.intent.action.VIEW"
++
++    invoke-virtual {v2, v3}, Landroid/content/Intent;->setAction(Ljava/lang/String;)Landroid/content/Intent;
++
++    invoke-virtual {v2, v0}, Landroid/content/Intent;->resolveActivity(Landroid/content/pm/PackageManager;)Landroid/content/ComponentName;
++
++    move-result-object v3
++
++    if-eqz v3, :cond_1
++
++    :cond_0
++    move-object p1, v2
++
++    :cond_1
++    return-object p1
++.end method
++
+ .method private showCoverView(Landroid/graphics/Bitmap;)V
+     .locals 3
+ 
+@@ -1812,7 +1904,7 @@
+ 
+     move-result v0
+ 
+-    if-nez v0, :cond_14
++    if-nez v0, :cond_15
+ 
+     .line 3
+     invoke-virtual {p0}, Lcom/android/camera/ActivityBase;->getThumbnailUpdater()Lcom/android/camera/ThumbnailUpdater;
+@@ -1825,7 +1917,7 @@
+ 
+     const-string v2, "com.miui.gallery"
+ 
+-    if-eqz v0, :cond_13
++    if-eqz v0, :cond_14
+ 
+     .line 4
+     invoke-virtual {v0}, Lcom/android/camera/Thumbnail;->getUri()Landroid/net/Uri;
+@@ -1963,8 +2055,6 @@
+     invoke-static {v1, v5}, Lcom/android/camera/log/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+ 
+     .line 16
+-    invoke-virtual {p0, v0}, Lcom/android/camera/ActivityBase;->onPrelaunchGallery(Lcom/android/camera/Thumbnail;)V
+-
+     .line 17
+     invoke-static {}, LOooO0O0/OooO0Oo/OooO00o/OooO00o;->o0OOOo0O()LOooO0O0/OooO0Oo/OooO00o/OooO00o;
+ 
+@@ -2375,6 +2465,21 @@
+     invoke-virtual {v5, v0, v2}, Landroid/content/Intent;->putExtra(Ljava/lang/String;I)Landroid/content/Intent;
+ 
+     .line 58
++    invoke-direct {p0, v5}, Lcom/android/camera/ActivityBase;->resolveGalleryReview(Landroid/content/Intent;)Landroid/content/Intent;
++
++    move-result-object v5
++
++    invoke-direct {p0}, Lcom/android/camera/ActivityBase;->isGalleryReviewLocked()Z
++
++    move-result v0
++
++    if-nez v0, :cond_12
++
++    const v0, 0x10000001
++
++    invoke-virtual {v5, v0}, Landroid/content/Intent;->addFlags(I)Landroid/content/Intent;
++
++    :cond_12
+     invoke-virtual {p0, v5}, Landroid/app/Activity;->startActivity(Landroid/content/Intent;)V
+ 
+     .line 59
+@@ -2386,14 +2491,14 @@
+     .line 61
+     iget-object v0, p0, Lcom/android/camera/ActivityBase;->mCurrentModule:Lcom/android/camera/module/Module;
+ 
+-    if-eqz v0, :cond_14
++    if-eqz v0, :cond_15
+ 
+     .line 62
+     invoke-virtual {p0}, Landroid/app/Activity;->isInMultiWindowMode()Z
+ 
+     move-result v0
+ 
+-    if-nez v0, :cond_12
++    if-nez v0, :cond_13
+ 
+     .line 63
+     iget-object v0, p0, Lcom/android/camera/ActivityBase;->mCurrentModule:Lcom/android/camera/module/Module;
+@@ -2405,7 +2510,7 @@
+     invoke-interface {v0, v4}, Lcom/android/camera/module/common/IUserEventMgr;->enableCameraControls(Z)V
+ 
+     .line 64
+-    :cond_12
++    :cond_13
+     iget-object v0, p0, Lcom/android/camera/ActivityBase;->mCurrentModule:Lcom/android/camera/module/Module;
+ 
+     invoke-interface {v0}, Lcom/android/camera/module/Module;->getModuleIndex()I
+@@ -2428,12 +2533,22 @@
+ 
+     .line 66
+     :try_start_2
++    invoke-direct {p0}, Lcom/android/camera/ActivityBase;->isGalleryReviewLocked()Z
++
++    move-result v0
++
++    if-nez v0, :cond_15
++
+     new-instance v0, Landroid/content/Intent;
+ 
+     const-string v2, "android.intent.action.VIEW"
+ 
+     invoke-direct {v0, v2, v3}, Landroid/content/Intent;-><init>(Ljava/lang/String;Landroid/net/Uri;)V
+ 
++    const v2, 0x10000001
++
++    invoke-virtual {v0, v2}, Landroid/content/Intent;->addFlags(I)Landroid/content/Intent;
++
+     invoke-virtual {p0, v0}, Landroid/app/Activity;->startActivity(Landroid/content/Intent;)V
+     :try_end_2
+     .catch Landroid/content/ActivityNotFoundException; {:try_start_2 .. :try_end_2} :catch_1
+@@ -2463,7 +2578,7 @@
+     goto :goto_7
+ 
+     .line 68
+-    :cond_13
++    :cond_14
+     invoke-static {}, LOooO0O0/OooO0Oo/OooO00o/OooO00o;->o0OOOo0O()LOooO0O0/OooO0Oo/OooO00o/OooO00o;
+ 
+     move-result-object v0
+@@ -2472,7 +2587,7 @@
+ 
+     move-result v0
+ 
+-    if-nez v0, :cond_14
++    if-nez v0, :cond_15
+ 
+     .line 69
+     :try_start_3
+@@ -2483,7 +2598,19 @@
+     invoke-direct {v0, v3}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
+ 
+     .line 70
+-    invoke-virtual {v0, v2}, Landroid/content/Intent;->setPackage(Ljava/lang/String;)Landroid/content/Intent;
++    invoke-direct {p0}, Lcom/android/camera/ActivityBase;->isGalleryReviewLocked()Z
++
++    move-result v3
++
++    if-nez v3, :cond_15
++
++    const-string v2, "android.intent.category.APP_GALLERY"
++
++    invoke-virtual {v0, v2}, Landroid/content/Intent;->addCategory(Ljava/lang/String;)Landroid/content/Intent;
++
++    const/high16 v2, 0x10000000
++
++    invoke-virtual {v0, v2}, Landroid/content/Intent;->addFlags(I)Landroid/content/Intent;
+ 
+     .line 71
+     invoke-virtual {p0, v0}, Landroid/app/Activity;->startActivity(Landroid/content/Intent;)V
+@@ -2501,7 +2628,7 @@
+     .line 73
+     invoke-static {v1, p0}, Lcom/android/camera/log/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
+ 
+-    :cond_14
++    :cond_15
+     :goto_7
+     return-void
+ .end method
+-- 
+2.47.3
+

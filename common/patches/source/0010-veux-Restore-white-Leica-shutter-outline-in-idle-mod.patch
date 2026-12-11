@@ -1,0 +1,174 @@
+From 7f34ed43a9581c81aa17c1af1cfb6c209e0c0e10 Mon Sep 17 00:00:00 2001
+From: Lunaris Camera <camera@local.invalid>
+Date: Fri, 11 Dec 2026 16:53:40 +0000
+Subject: [PATCH 10/13] veux: Restore white Leica shutter outline in idle modes
+
+---
+ .../snap/CameraSnapAnimateDrawable.smali      | 26 ++++++++---------
+ .../drawable/snap/CameraSnapPaintCircle.smali | 29 +++++++++++++++++++
+ 2 files changed, 42 insertions(+), 13 deletions(-)
+
+diff --git a/smali_classes2/com/android/camera/ui/drawable/snap/CameraSnapAnimateDrawable.smali b/smali_classes2/com/android/camera/ui/drawable/snap/CameraSnapAnimateDrawable.smali
+index 724eb16ef75bd8f93b2afae2c5259de882497cf2..f6ed917c0790e575e67a8c236409b0259f301068 100644
+--- a/smali_classes2/com/android/camera/ui/drawable/snap/CameraSnapAnimateDrawable.smali
++++ b/smali_classes2/com/android/camera/ui/drawable/snap/CameraSnapAnimateDrawable.smali
+@@ -1353,7 +1353,7 @@
+ 
+     int-to-float v4, v4
+ 
+-    invoke-virtual {v1, v13, v8, v2, v4}, Lcom/android/camera/ui/drawable/CameraPaintBase;->setTargetValues(FIIF)V
++    invoke-virtual {v1, v13, v8, v2, v4}, Lcom/android/camera/ui/drawable/snap/CameraSnapPaintCircle;->setLeicaIdleRing(FIIF)V
+ 
+     .line 19
+     iget-object v1, v0, Lcom/android/camera/ui/drawable/snap/CameraSnapAnimateDrawable;->mRoundPaintItem:Lcom/android/camera/ui/drawable/snap/CameraSnapPaintRound;
+@@ -1399,7 +1399,7 @@
+ 
+     const v7, 0x3f30a3d7    # 0.69f
+ 
+-    invoke-virtual {v1, v7, v4, v3, v6}, Lcom/android/camera/ui/drawable/CameraPaintBase;->setTargetValues(FIIF)V
++    invoke-virtual {v1, v7, v4, v3, v6}, Lcom/android/camera/ui/drawable/snap/CameraSnapPaintCircle;->setLeicaIdleRing(FIIF)V
+ 
+     .line 24
+     iget-object v1, v0, Lcom/android/camera/ui/drawable/snap/CameraSnapAnimateDrawable;->mRoundPaintItem:Lcom/android/camera/ui/drawable/snap/CameraSnapPaintRound;
+@@ -1445,7 +1445,7 @@
+ 
+     const v4, 0x3f30a3d7    # 0.69f
+ 
+-    invoke-virtual {v1, v4, v8, v2, v3}, Lcom/android/camera/ui/drawable/CameraPaintBase;->setTargetValues(FIIF)V
++    invoke-virtual {v1, v4, v8, v2, v3}, Lcom/android/camera/ui/drawable/snap/CameraSnapPaintCircle;->setLeicaIdleRing(FIIF)V
+ 
+     .line 29
+     iget-object v1, v0, Lcom/android/camera/ui/drawable/snap/CameraSnapAnimateDrawable;->mRoundPaintItem:Lcom/android/camera/ui/drawable/snap/CameraSnapPaintRound;
+@@ -1519,7 +1519,7 @@
+ 
+     const v4, 0x3f30a3d7    # 0.69f
+ 
+-    invoke-virtual {v1, v4, v7, v11, v3}, Lcom/android/camera/ui/drawable/CameraPaintBase;->setTargetValues(FIIF)V
++    invoke-virtual {v1, v4, v7, v11, v3}, Lcom/android/camera/ui/drawable/snap/CameraSnapPaintCircle;->setLeicaIdleRing(FIIF)V
+ 
+     .line 38
+     iget-object v1, v0, Lcom/android/camera/ui/drawable/snap/CameraSnapAnimateDrawable;->mRoundPaintItem:Lcom/android/camera/ui/drawable/snap/CameraSnapPaintRound;
+@@ -1572,7 +1572,7 @@
+ 
+     int-to-float v4, v4
+ 
+-    invoke-virtual {v1, v13, v8, v2, v4}, Lcom/android/camera/ui/drawable/CameraPaintBase;->setTargetValues(FIIF)V
++    invoke-virtual {v1, v13, v8, v2, v4}, Lcom/android/camera/ui/drawable/snap/CameraSnapPaintCircle;->setLeicaIdleRing(FIIF)V
+ 
+     .line 44
+     iget-object v1, v0, Lcom/android/camera/ui/drawable/snap/CameraSnapAnimateDrawable;->mRoundPaintItem:Lcom/android/camera/ui/drawable/snap/CameraSnapPaintRound;
+@@ -1618,7 +1618,7 @@
+ 
+     const v6, 0x3f30a3d7    # 0.69f
+ 
+-    invoke-virtual {v1, v6, v4, v2, v3}, Lcom/android/camera/ui/drawable/CameraPaintBase;->setTargetValues(FIIF)V
++    invoke-virtual {v1, v6, v4, v2, v3}, Lcom/android/camera/ui/drawable/snap/CameraSnapPaintCircle;->setLeicaIdleRing(FIIF)V
+ 
+     .line 49
+     iget-object v1, v0, Lcom/android/camera/ui/drawable/snap/CameraSnapAnimateDrawable;->mRoundPaintItem:Lcom/android/camera/ui/drawable/snap/CameraSnapPaintRound;
+@@ -1677,7 +1677,7 @@
+ 
+     const v4, 0x3f30a3d7    # 0.69f
+ 
+-    invoke-virtual {v1, v4, v8, v2, v3}, Lcom/android/camera/ui/drawable/CameraPaintBase;->setTargetValues(FIIF)V
++    invoke-virtual {v1, v4, v8, v2, v3}, Lcom/android/camera/ui/drawable/snap/CameraSnapPaintCircle;->setLeicaIdleRing(FIIF)V
+ 
+     .line 55
+     iget-object v1, v0, Lcom/android/camera/ui/drawable/snap/CameraSnapAnimateDrawable;->mRoundPaintItem:Lcom/android/camera/ui/drawable/snap/CameraSnapPaintRound;
+@@ -1744,7 +1744,7 @@
+ 
+     const v4, 0x3f30a3d7    # 0.69f
+ 
+-    invoke-virtual {v1, v4, v8, v2, v3}, Lcom/android/camera/ui/drawable/CameraPaintBase;->setTargetValues(FIIF)V
++    invoke-virtual {v1, v4, v8, v2, v3}, Lcom/android/camera/ui/drawable/snap/CameraSnapPaintCircle;->setLeicaIdleRing(FIIF)V
+ 
+     .line 63
+     iget-object v1, v0, Lcom/android/camera/ui/drawable/snap/CameraSnapAnimateDrawable;->mRoundPaintItem:Lcom/android/camera/ui/drawable/snap/CameraSnapPaintRound;
+@@ -1805,7 +1805,7 @@
+ 
+     const v5, 0x3f028f5c    # 0.51f
+ 
+-    invoke-virtual {v3, v5, v1, v2, v4}, Lcom/android/camera/ui/drawable/CameraPaintBase;->setTargetValues(FIIF)V
++    invoke-virtual {v3, v5, v1, v2, v4}, Lcom/android/camera/ui/drawable/snap/CameraSnapPaintCircle;->setLeicaIdleRing(FIIF)V
+ 
+     .line 69
+     iget-object v2, v0, Lcom/android/camera/ui/drawable/snap/CameraSnapAnimateDrawable;->mRoundPaintItem:Lcom/android/camera/ui/drawable/snap/CameraSnapPaintRound;
+@@ -1871,7 +1871,7 @@
+ 
+     const v6, -0xc5c6
+ 
+-    invoke-virtual {v2, v5, v6, v3, v4}, Lcom/android/camera/ui/drawable/CameraPaintBase;->setTargetValues(FIIF)V
++    invoke-virtual {v2, v5, v6, v3, v4}, Lcom/android/camera/ui/drawable/snap/CameraSnapPaintCircle;->setLeicaIdleRing(FIIF)V
+ 
+     .line 76
+     iget-object v2, v0, Lcom/android/camera/ui/drawable/snap/CameraSnapAnimateDrawable;->mRoundPaintItem:Lcom/android/camera/ui/drawable/snap/CameraSnapPaintRound;
+@@ -1951,7 +1951,7 @@
+ 
+     const v5, -0xc5c6
+ 
+-    invoke-virtual {v1, v3, v5, v4, v2}, Lcom/android/camera/ui/drawable/CameraPaintBase;->setTargetValues(FIIF)V
++    invoke-virtual {v1, v3, v5, v4, v2}, Lcom/android/camera/ui/drawable/snap/CameraSnapPaintCircle;->setLeicaIdleRing(FIIF)V
+ 
+     .line 85
+     iget-object v1, v0, Lcom/android/camera/ui/drawable/snap/CameraSnapAnimateDrawable;->mRoundPaintItem:Lcom/android/camera/ui/drawable/snap/CameraSnapPaintRound;
+@@ -2045,7 +2045,7 @@
+ 
+     const v6, 0x3f30a3d7    # 0.69f
+ 
+-    invoke-virtual {v3, v6, v1, v2, v4}, Lcom/android/camera/ui/drawable/CameraPaintBase;->setTargetValues(FIIF)V
++    invoke-virtual {v3, v6, v1, v2, v4}, Lcom/android/camera/ui/drawable/snap/CameraSnapPaintCircle;->setLeicaIdleRing(FIIF)V
+ 
+     .line 92
+     iget-object v1, v0, Lcom/android/camera/ui/drawable/snap/CameraSnapAnimateDrawable;->mRoundPaintItem:Lcom/android/camera/ui/drawable/snap/CameraSnapPaintRound;
+@@ -2094,7 +2094,7 @@
+ 
+     const v3, 0x3f30a3d7    # 0.69f
+ 
+-    invoke-virtual {v1, v3, v6, v10, v2}, Lcom/android/camera/ui/drawable/CameraPaintBase;->setTargetValues(FIIF)V
++    invoke-virtual {v1, v3, v6, v10, v2}, Lcom/android/camera/ui/drawable/snap/CameraSnapPaintCircle;->setLeicaIdleRing(FIIF)V
+ 
+     .line 97
+     iget-object v1, v0, Lcom/android/camera/ui/drawable/snap/CameraSnapAnimateDrawable;->mRoundPaintItem:Lcom/android/camera/ui/drawable/snap/CameraSnapPaintRound;
+diff --git a/smali_classes2/com/android/camera/ui/drawable/snap/CameraSnapPaintCircle.smali b/smali_classes2/com/android/camera/ui/drawable/snap/CameraSnapPaintCircle.smali
+index 87c47c066ee5f1a302cf70980a205bb3a35c1392..2b00d0c6d2926ef10c401325c4c811908d8e06b2 100644
+--- a/smali_classes2/com/android/camera/ui/drawable/snap/CameraSnapPaintCircle.smali
++++ b/smali_classes2/com/android/camera/ui/drawable/snap/CameraSnapPaintCircle.smali
+@@ -927,6 +927,35 @@
+     return-void
+ .end method
+ 
++.method public setLeicaIdleRing(FIIF)V
++    .locals 1
++
++    invoke-static {}, Lcom/android/camera2/compat/theme/MiThemeCompat;->isLeicaUi()Z
++
++    move-result v0
++
++    if-eqz v0, :cond_0
++
++    const p1, 0x3f428f5c    # 0.76f
++
++    const p2, -0x1
++
++    const/16 p3, 0xff
++
++    const v0, 0x40333333    # 2.8f
++
++    invoke-static {v0}, Lcom/android/camera/Util;->dpToPixel(F)I
++
++    move-result v0
++
++    int-to-float p4, v0
++
++    :cond_0
++    invoke-super {p0, p1, p2, p3, p4}, Lcom/android/camera/ui/drawable/CameraPaintBase;->setTargetValues(FIIF)V
++
++    return-void
++.end method
++
+ .method public setNeedProcessShade(ZIZ)V
+     .locals 0
+ 
+-- 
+2.47.3
+
